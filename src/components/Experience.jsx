@@ -1,20 +1,63 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Briefcase, Calendar, CheckCircle2 } from 'lucide-react';
 import { EXPERIENCES } from '../data/portfolioData';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Experience() {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef(null);
+  const lineRef = useRef(null);
+
+  useEffect(() => {
+    if (shouldReduceMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      if (lineRef.current) {
+        gsap.fromTo(
+          lineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 68%',
+              end: 'bottom 78%',
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      gsap.fromTo(
+        '.exp-card',
+        { opacity: 0, x: -30 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.7,
+          stagger: 0.2,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 72%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [shouldReduceMotion]);
 
   return (
-    <section id="experience" className="relative py-20 sm:py-28">
+    <section id="experience" ref={sectionRef} className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="mb-14 max-w-2xl"
-        >
+        <div className="mb-14 max-w-2xl">
           <p className="font-mono text-xs font-semibold tracking-widest text-purple-400 uppercase">
             Professional Experience
           </p>
@@ -24,35 +67,43 @@ export default function Experience() {
               Industry Journey
             </span>
           </h2>
-        </motion.div>
+        </div>
 
-        <div className="relative ml-3 border-l border-purple-500/25 pl-7 sm:ml-6 sm:pl-10">
+        <div className="relative ml-3 pl-7 sm:ml-6 sm:pl-10">
+          {/* Base dim track */}
+          <div
+            aria-hidden="true"
+            className="absolute top-2 bottom-2 left-0 w-[2px] bg-purple-500/15"
+          />
+          {/* Scroll-drawn neon progress line */}
+          <div
+            ref={lineRef}
+            aria-hidden="true"
+            className="absolute top-2 bottom-2 left-0 w-[2px] origin-top bg-gradient-to-b from-sky-400 via-purple-500 to-violet-400 shadow-[0_0_16px_rgba(139,92,246,0.7)]"
+          />
+
           {EXPERIENCES.map((exp, idx) => (
-            <motion.article
+            <article
               key={exp.id}
-              initial={shouldReduceMotion ? false : { opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: idx * 0.12 }}
-              className={`relative ${idx !== EXPERIENCES.length - 1 ? 'mb-10' : ''}`}
+              className={`exp-card relative ${idx !== EXPERIENCES.length - 1 ? 'mb-10' : ''}`}
             >
-              {/* Timeline marker */}
+              {/* Pulsing Timeline marker */}
               <span
                 aria-hidden="true"
                 className={`absolute -left-[37px] top-6 flex h-5 w-5 items-center justify-center rounded-full border-2 sm:-left-[49px] ${
                   exp.current
-                    ? 'border-sky-400 bg-[#08090F] shadow-[0_0_16px_rgba(56,189,248,0.75)]'
-                    : 'border-purple-400 bg-[#08090F] shadow-[0_0_12px_rgba(139,92,246,0.5)]'
+                    ? 'border-sky-400 bg-[#08090F] shadow-[0_0_18px_rgba(56,189,248,0.85)]'
+                    : 'border-purple-400 bg-[#08090F] shadow-[0_0_14px_rgba(139,92,246,0.65)]'
                 }`}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    exp.current ? 'bg-sky-400' : 'bg-purple-400'
+                    exp.current ? 'bg-sky-400 animate-ping' : 'bg-purple-400'
                   }`}
                 />
               </span>
 
-              <div className="glass-card rounded-3xl p-6 sm:p-8">
+              <div className="glass-card shine-sweep rounded-3xl p-6 sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -60,7 +111,7 @@ export default function Experience() {
                         {exp.role}
                       </h3>
                       {exp.current && (
-                        <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-300">
+                        <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
                           Current
                         </span>
                       )}
@@ -72,7 +123,7 @@ export default function Experience() {
                     </div>
                   </div>
 
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#08090F]/70 px-3.5 py-1.5 text-xs font-medium text-slate-300">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#08090F]/75 px-3.5 py-1.5 text-xs font-medium text-slate-300">
                     <Calendar className="h-3.5 w-3.5 text-sky-400" />
                     <span>{exp.period}</span>
                   </div>
@@ -90,7 +141,7 @@ export default function Experience() {
                   ))}
                 </ul>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>

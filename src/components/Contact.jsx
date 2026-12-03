@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,8 +10,11 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './SocialIcons';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { GithubIcon, LinkedinIcon } from './SocialIcons';
+import MagneticButton from './MagneticButton';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const INITIAL_FORM = {
   name: '',
@@ -23,6 +28,32 @@ export default function Contact() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    if (shouldReduceMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.contact-reveal',
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.65,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 76%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [shouldReduceMotion]);
 
   const validate = () => {
     const nextErrors = {};
@@ -78,15 +109,9 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative py-20 sm:py-28">
+    <section id="contact" ref={sectionRef} className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="mb-12 max-w-2xl"
-        >
+        <div className="contact-reveal mb-12 max-w-2xl">
           <p className="font-mono text-xs font-semibold tracking-widest text-purple-400 uppercase">
             Contact
           </p>
@@ -100,20 +125,14 @@ export default function Contact() {
             I&apos;m open to connecting and discussing web development
             opportunities and projects.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Direct Contact Details */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6 }}
-            className="flex flex-col gap-4 lg:col-span-5"
-          >
+          <div className="contact-reveal flex flex-col gap-4 lg:col-span-5">
             <a
               href={PERSONAL_INFO.phoneHref}
-              className="glass-card flex items-center gap-4 rounded-2xl p-5 transition hover:border-purple-400/50"
+              className="glass-card shine-sweep flex items-center gap-4 rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-purple-400/50"
             >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-500/30 bg-purple-500/10 text-purple-300">
                 <Phone className="h-5 w-5" />
@@ -128,7 +147,7 @@ export default function Contact() {
 
             <a
               href={PERSONAL_INFO.emailHref}
-              className="glass-card flex items-center gap-4 rounded-2xl p-5 transition hover:border-sky-400/50"
+              className="glass-card shine-sweep flex items-center gap-4 rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-sky-400/50"
             >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-300">
                 <Mail className="h-5 w-5" />
@@ -163,7 +182,7 @@ export default function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090F]/70 text-slate-200 transition hover:border-sky-400/60 hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090F]/70 text-slate-200 transition hover:-translate-y-0.5 hover:border-sky-400/60 hover:text-white"
                 >
                   <LinkedinIcon className="h-5 w-5" />
                 </a>
@@ -172,138 +191,141 @@ export default function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090F]/70 text-slate-200 transition hover:border-purple-400/60 hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090F]/70 text-slate-200 transition hover:-translate-y-0.5 hover:border-purple-400/60 hover:text-white"
                 >
                   <GithubIcon className="h-5 w-5" />
                 </a>
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right: Contact Form */}
-          <motion.form
-            noValidate
-            onSubmit={handleSubmit}
-            initial={shouldReduceMotion ? false : { opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="glass-card rounded-3xl p-6 sm:p-8 lg:col-span-7"
-          >
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
-                >
-                  Name
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Your full name"
-                  className="w-full rounded-xl border border-white/10 bg-[#08090F]/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-purple-400 focus:outline-none"
-                />
-                {errors.name && (
-                  <p className="mt-1.5 text-xs text-rose-400">{errors.name}</p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
-                >
-                  Email
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-white/10 bg-[#08090F]/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-purple-400 focus:outline-none"
-                />
-                {errors.email && (
-                  <p className="mt-1.5 text-xs text-rose-400">{errors.email}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <label
-                htmlFor="contact-subject"
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
-              >
-                Subject
-              </label>
-              <input
-                id="contact-subject"
-                name="subject"
-                type="text"
-                value={formData.subject}
-                onChange={handleChange}
-                placeholder="Project discussion or opportunity"
-                className="w-full rounded-xl border border-white/10 bg-[#08090F]/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-purple-400 focus:outline-none"
-              />
-              {errors.subject && (
-                <p className="mt-1.5 text-xs text-rose-400">{errors.subject}</p>
-              )}
-            </div>
-
-            <div className="mt-5">
-              <label
-                htmlFor="contact-message"
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
-              >
-                Message
-              </label>
-              <textarea
-                id="contact-message"
-                name="message"
-                rows={5}
-                value={formData.message}
-                onChange={handleChange}
-                placeholder="Tell me about your project or role..."
-                className="w-full resize-none rounded-xl border border-white/10 bg-[#08090F]/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-purple-400 focus:outline-none"
-              />
-              {errors.message && (
-                <p className="mt-1.5 text-xs text-rose-400">{errors.message}</p>
-              )}
-            </div>
-
-            {status && (
-              <div
-                role="status"
-                className={`mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs sm:text-sm ${
-                  status.type === 'success'
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
-                }`}
-              >
-                {status.type === 'success' ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                ) : (
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                )}
-                <span>{status.message}</span>
-              </div>
-            )}
-
-            <motion.button
-              type="submit"
-              whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
-              className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-sky-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] transition hover:shadow-[0_0_32px_rgba(56,189,248,0.5)]"
+          {/* Right: Contact Form with Animated Border Glow */}
+          <div className="contact-reveal relative rounded-3xl p-[1px] bg-gradient-to-br from-purple-500/35 via-white/10 to-sky-500/35 lg:col-span-7">
+            <form
+              noValidate
+              onSubmit={handleSubmit}
+              className="glass-card h-full rounded-[23px] border-0 p-6 sm:p-8"
             >
-              <Send className="h-4 w-4" />
-              <span>Send Message</span>
-            </motion.button>
-          </motion.form>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your full name"
+                    className="w-full rounded-xl border border-white/10 bg-[#08090F]/85 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-purple-400 focus:shadow-[0_0_16px_rgba(139,92,246,0.25)] focus:outline-none"
+                  />
+                  {errors.name && (
+                    <p className="mt-1.5 text-xs text-rose-400">{errors.name}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    className="w-full rounded-xl border border-white/10 bg-[#08090F]/85 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-400 focus:shadow-[0_0_16px_rgba(56,189,248,0.25)] focus:outline-none"
+                  />
+                  {errors.email && (
+                    <p className="mt-1.5 text-xs text-rose-400">{errors.email}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-subject"
+                  className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
+                >
+                  Subject
+                </label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="Project discussion or opportunity"
+                  className="w-full rounded-xl border border-white/10 bg-[#08090F]/85 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-purple-400 focus:shadow-[0_0_16px_rgba(139,92,246,0.25)] focus:outline-none"
+                />
+                {errors.subject && (
+                  <p className="mt-1.5 text-xs text-rose-400">{errors.subject}</p>
+                )}
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-message"
+                  className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-300 uppercase"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Tell me about your project or role..."
+                  className="w-full resize-none rounded-xl border border-white/10 bg-[#08090F]/85 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-400 focus:shadow-[0_0_16px_rgba(56,189,248,0.25)] focus:outline-none"
+                />
+                {errors.message && (
+                  <p className="mt-1.5 text-xs text-rose-400">{errors.message}</p>
+                )}
+              </div>
+
+              <AnimatePresence>
+                {status && (
+                  <motion.div
+                    role="status"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    className={`mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs sm:text-sm ${
+                      status.type === 'success'
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                        : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+                    }`}
+                  >
+                    {status.type === 'success' ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    ) : (
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                    )}
+                    <span>{status.message}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <MagneticButton
+                as="button"
+                type="submit"
+                strength={0.14}
+                className="shine-sweep mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-sky-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(139,92,246,0.4)] transition hover:shadow-[0_0_32px_rgba(56,189,248,0.55)]"
+              >
+                <Send className="h-4 w-4" />
+                <span>Send Message</span>
+              </MagneticButton>
+            </form>
+          </div>
         </div>
       </div>
     </section>
