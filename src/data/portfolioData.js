@@ -138,7 +138,7 @@ export const PROJECTS = [
     technologies: ['React.js', 'JavaScript', 'Tailwind CSS', 'React Router', 'Vite'],
     image: '/images/projects/ask-digital-solution.png',
     githubUrl: 'https://github.com/vaishnavichaudhari27/ask-digital-solutions',
-    liveUrl: null,
+    liveUrl: 'https://ask-digital-solutions.vercel.app/',
   },
   {
     id: 'dr-renu',
@@ -148,7 +148,7 @@ export const PROJECTS = [
       'Healthcare website for Dr. Renu Pimpale, Consultant General & Laparoscopic Surgeon in Pune, featuring appointment booking, conditions treated, laparoscopic and anorectal surgery pages, and patient testimonials.',
     technologies: ['Responsive Web Design', 'Healthcare UI', 'Vercel'],
     image: '/images/projects/dr-renu.png',
-    githubUrl: null,
+    githubUrl: 'https://github.com/vaishnavichaudhari27',
     liveUrl: 'https://dr-renu.vercel.app/',
   },
   {
@@ -159,7 +159,7 @@ export const PROJECTS = [
       'Psychiatric clinic website for Dr. Manish Bajpayee in Pune showcasing mental health services, consultation clinic locations and timings, appointment booking, and direct patient contact options.',
     technologies: ['Responsive Web Design', 'Healthcare UI', 'Vercel'],
     image: '/images/projects/dr-manish-vajpeyee.png',
-    githubUrl: null,
+    githubUrl: 'https://github.com/vaishnavichaudhari27',
     liveUrl: 'https://dr-manish-vajpeyee.vercel.app/',
   },
   {
@@ -170,7 +170,7 @@ export const PROJECTS = [
       'Live website for ASK GMB Solution presenting Google Business Profile optimization, local SEO, website and app development services, industry pages, process overview, blogs, and consultation scheduling.',
     technologies: ['Responsive Web Design', 'Web Development', 'Live Deployment'],
     image: '/images/projects/ask-gmb-solution.png',
-    githubUrl: null,
+    githubUrl: 'https://github.com/vaishnavichaudhari27',
     liveUrl: 'https://askgmbsolution.com/',
   },
 ];
