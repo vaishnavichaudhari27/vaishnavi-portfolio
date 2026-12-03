@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-bg-primary: #08090F;
+  --color-bg-secondary: #101323;
+  --color-accent-purple: #8B5CF6;
+  --color-accent-blue: #38BDF8;
+  --color-accent-violet: #A78BFA;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #08090F;
+  --bg-secondary: #101323;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #08090F;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #08090F;
+  color: #F8FAFC;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08090F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #6D28D9, #2563EB);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #8B5CF6, #38BDF8);
+}
+
+/* Animated gradient text */
+@keyframes gradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient-text {
+  background-size: 200% auto;
+  animation: gradientShift 6s ease infinite;
+}
+
+/* Animated spinning conic border for profile portrait */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 10s linear infinite;
+}
+
+/* Glassmorphism surface */
+.glass-card {
+  background: linear-gradient(145deg, rgba(16, 19, 35, 0.78), rgba(11, 13, 24, 0.92));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 92, 246, 0.16);
+  box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.7);
+}
+
+.glass-card:hover {
+  border-color: rgba(139, 92, 246, 0.38);
+  box-shadow: 0 20px 50px -15px rgba(139, 92, 246, 0.2), 0 0 24px -8px rgba(56, 189, 248, 0.15);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-gradient-text,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
